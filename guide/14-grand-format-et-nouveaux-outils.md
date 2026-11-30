@@ -276,6 +276,28 @@ Audio 227/227 100.0% | 7.4 s/ligne | reste 0 | ETA 0.0 min | audio 787s | COMPLE
 
 Le script lit le flux SSE de Kaggle (avec timestamps) : l'ETA audio utilise le débit récent, pas le temps de setup. Il se reconnecte automatiquement si le flux coupe (`--retries`, `--retry-delay`). Token : `KAGGLE_API_TOKEN`, sinon `~/.kaggle/pat` ou `~/.kaggle/access_token`. Aucun secret n'est écrit.
 
+### Sorties bloquées (429) : kernel de staging
+
+`ListKernelSessionOutput` peut renvoyer `429 Too Many Requests` (ou une liste vide) alors que le kernel est `COMPLETE`. Ne pas relancer le calcul : créer un kernel `*-stage` privé, sans GPU, qui a les kernels producteurs dans `kernel_sources` et copie seulement ce qu'on veut dans `/kaggle/working` :
+
+```python
+# doc-ia-chine-stage.ipynb
+import glob, os, shutil
+from pathlib import Path
+out = Path('/kaggle/working')
+(out / 'img').mkdir(exist_ok=True)
+for p in glob.glob('/kaggle/input/**/img/*.png', recursive=True):
+    shutil.copy(p, out / 'img' / os.path.basename(p))
+print('IMG', len(glob.glob('/kaggle/input/**/img/*.png', recursive=True)))
+```
+
+```json
+"kernel_sources": ["owner/mon-kernel-krea", "owner/mon-kernel-tts-retake"],
+"enable_gpu": false
+```
+
+`kaggle kernels output owner/mon-kernel-stage -p /tmp/stage_out` fait alors **une seule** requête de sortie, sans pagination. Vérifier les nombres avant de copier dans le film (55 PNG, 227 WAV), puis garder le staging privé : il ne sert qu'à ça.
+
 ### Logs Kaggle en direct
 
 ```bash
@@ -300,6 +322,7 @@ kaggle kernels logs <owner>/<slug> --follow
 | Groq : 413/25 Mo | audio trop long | découper en chapitres ou rééchantillonner |
 | Deux notebooks GPU : quota doublé | 2 sessions simultanées | garder 2 max, surveiller le quota hebdomadaire |
 | Log API vide alors que le kernel tourne | logs live non exposés par l'API simple | `kaggle kernels logs ... --follow` |
+| `429` sur `ListKernelSessionOutput`, sorties inaccessibles | trop de requêtes de liste / pagination | kernel de staging qui copie dans `/kaggle/working` (section E), puis `kaggle kernels output` une fois |
 
 ---
 
