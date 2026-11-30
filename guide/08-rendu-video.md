@@ -104,3 +104,19 @@ Sur un PC normal, tu peux enchaîner sans lots : `python3 render.py seg $(seq 0 
 | `Unable to re-open … for shifting data` à la fin d'un encodage | `+faststart` sur `/workspace` (JuiceFS) | écrire dans `/tmp`, puis `cp` |
 | Une commande de surveillance renvoie la même sortie que la précédente | sortie en cache du bac à sable | changer le texte de la commande (ex. ajouter `; date`) |
 | Une image régénérée n'apparaît pas | `render/layers/<name>.png` (cache du détourage) plus récent | le cache est recalculé si l'image est plus récente ; sinon supprime `render/layers/*` |
+
+## Photos d'archives et extraits vidéo (option grand format)
+
+`vx.py` fournit maintenant :
+
+- `Photo(name, x, y, h, at=..., until=...)` : photo d'archive encadrée papier (dither + texture + ombre), lue dans `assets/photos/`.
+- `VideoPlate(name, x, y, h, at=..., until=...)` : extrait vidéo encadré papier, dessiné **après le décor et avant les items**.
+- `paperize()` / `photo_img()` / `clip_frame()` : traitements et caches.
+
+Préparer un extrait :
+
+```bash
+python3 tools/prepare_clips.py mon-clip   # assets/video/mon-clip.mp4 -> build/vidcache/mon-clip/f00001.jpg + meta.json
+```
+
+`render.py` dessine `s['vplate']` après le décor ; `scenes.py` accepte `vplate=...` dans `sc(...)`. Droits, crédits et pièges : voir `14-grand-format-et-nouveaux-outils.md` § D.

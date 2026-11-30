@@ -102,3 +102,16 @@ Film : 371,595 s, dernière phrase finit à 369,095 s. `timeline.json` = `[{id, 
 | L'API ne répond pas / 401 | token absent ou proxy | `KAGGLE_USERNAME` + `KAGGLE_KEY` ; `KGW_KAGGLE_AUTH=none` seulement derrière le proxy Hark |
 | `ModuleNotFoundError: httpx` | dépendance du client | `pip install httpx` |
 | Secours si Qwen3-TTS échoue 2 fois | — | OmniVoice (T4, gratuit) était le plan B prévu ; non utilisé |
+
+## Variante 2026 — cloner une voix réelle (Qwen3-TTS Base + Groq)
+
+Pour cloner la voix d'une personne (avec son consentement) au lieu de concevoir une voix :
+
+1. Préparer un clip propre de **5–30 s** + sa **transcription exacte** ; séparer la musique avec Demucs si besoin.
+2. Mettre le clip, `ref.txt` et `tts_lines.json` dans un **dataset Kaggle privé**.
+3. Charger `Qwen/Qwen3-TTS-12Hz-1.7B-Base` et `create_voice_clone_prompt(ref_audio=..., ref_text=..., x_vector_only_mode=False)`.
+4. Générer une prise par phrase (`seed` fixe), sauver en WAV **24 kHz mono**.
+5. QA : `tools/transcribe_groq.py tts/lines --expected script/paras.json` (Groq `whisper-large-v3`, 3 000 requêtes/jour).
+6. Retaker seulement les phrases fautives (autre seed ou coupe `cut_audio.py`).
+
+Détails, budgets et alternative Drama 3 : voir `14-grand-format-et-nouveaux-outils.md` § C.

@@ -78,3 +78,18 @@ Règle : **2 essais de correction maximum par problème**, puis rapport à l'uti
 | Avertissement > 50 Mo | gros WAV | convertir en FLAC (film : `mix.wav` 71 Mo → `mix.flac` 25 Mo) |
 | `git push` vers github.com refusé (401) alors que l'API marche | dans le bac à sable Hark, le jeton n'est injecté que sur `api.github.com` / `uploads.github.com` | pousser par l'API Git Data (blobs → trees → commits → ref) ; c'est ce qui a été fait pour ce dépôt |
 | `POST /git/blobs` → 422 « input was too large » | limite de taille de l'API blobs (échec dès ~18 Mo) | créer le fichier par l'API Contents (`PUT /contents/…` sur une branche temporaire : marche jusqu'à ~25 Mo), puis réutiliser son SHA ; au-delà (~45 Mo refusé) → asset de release |
+
+## Grand format, Krea 2, voix clonée (pièges 2026)
+
+| Symptôme | Cause | Solution |
+|---|---|---|
+| `No kernel name found in notebook` (papermill) | notebook généré sans `kernelspec` | copier `metadata.kernelspec` (`name: python3`) d'un notebook qui marche |
+| Krea : `BATCH DONE 34 of 34` alors qu'on attend 55 | on regarde l'ancien notebook / l'ancien `shots_krea.json` | vérifier le titre et le log `IMG i/55`, les noms des plans |
+| Krea : images générées mais `images: []` | batch Gradio, parsing `gallery` | utiliser `--batch` + `Image.save` |
+| `f00000.jpg` introuvable | ffmpeg numérote à partir de 1 | `clip_frame` lit `k+1` ou `-start_number 0` |
+| Qwen : `Output 0 B` pendant 20 min | téléchargement/install du modèle, pas encore de WAV | attendre `lignes: N` / `prompt clone prêt` / `[i/N]` |
+| Groq : 413/25 Mo | audio trop long | découper en chapitres ou rééchantillonner |
+| Deux notebooks GPU : quota doublé | 2 sessions simultanées | garder 2 max, surveiller le quota hebdomadaire |
+| Log API vide alors que le kernel tourne | logs live non exposés par l'API simple | `kaggle kernels logs <owner>/<slug> --follow` |
+
+Détails : `14-grand-format-et-nouveaux-outils.md` § F.

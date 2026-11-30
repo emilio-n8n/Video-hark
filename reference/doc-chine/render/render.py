@@ -20,6 +20,7 @@ def frame(t, fi=None):
     s = next(x for x in SCN if x['a'] <= tq < x['b'] or x is SCN[-1])
     cam = Cam(tq - s['a'], s['b'] - s['a'], s['zoom'], s['drift'])
     fr = draw_plate(s['plate'], cam, s['pdepth'], s['dark']).convert('RGBA')
+    if s.get('vplate'): s['vplate'].draw(fr, tq, cam)
     for it in s['items']: it.draw(fr, tq, cam)
     c = cue_at(tq)
     if c: draw_caption(fr, c, os.environ.get('EMPH', SC.EMPH))

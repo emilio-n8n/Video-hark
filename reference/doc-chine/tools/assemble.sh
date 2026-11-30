@@ -15,6 +15,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SEG=${SEGDIR:-render/segs}; OUT=${OUT:-output/documentaire-chine.mp4}; ENC=${ENC:-/tmp/vh24}; mkdir -p "$ENC"
+# Aperçu : surchargeable pour les grands formats (ex. 14–16 min : PREVIEW_SCALE=960:540 PREVIEW_BR=320k PREVIEW_MAX=450k PREVIEW_BUF=900k)
+PREVIEW_SCALE=${PREVIEW_SCALE:-1280:720}; PREVIEW_BR=${PREVIEW_BR:-850k}; PREVIEW_MAX=${PREVIEW_MAX:-1200k}; PREVIEW_BUF=${PREVIEW_BUF:-2400k}
 case "${1:-}" in
 enc)
   shift
@@ -37,8 +39,8 @@ preview)
   for part in 0 1; do
     [ -s /tmp/vh_prev$part.mp4 ] && continue
     if [ $part = 0 ]; then R="-t $H"; else R="-ss $H"; fi
-    ffmpeg -loglevel error -y $R -i "$OUT" -vf scale=1280:720 -c:v libx264 -preset veryfast -profile:v high \
-      -b:v 850k -maxrate 1200k -bufsize 2400k -pix_fmt yuv420p -an /tmp/vh_prev$part.mp4
+    ffmpeg -loglevel error -y $R -i "$OUT" -vf scale=$PREVIEW_SCALE -c:v libx264 -preset veryfast -profile:v high \
+      -b:v $PREVIEW_BR -maxrate $PREVIEW_MAX -bufsize $PREVIEW_BUF -pix_fmt yuv420p -an /tmp/vh_prev$part.mp4
   done
   printf "file '/tmp/vh_prev0.mp4'\nfile '/tmp/vh_prev1.mp4'\n" > /tmp/vh_prev.txt
   ffmpeg -loglevel error -y -f concat -safe 0 -i /tmp/vh_prev.txt -i "$OUT" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 96k -shortest -movflags +faststart /tmp/vh_prev.mp4

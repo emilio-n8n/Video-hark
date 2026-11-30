@@ -55,8 +55,11 @@ sont dans `reference/doc-chine/`. Tu vas refaire **exactement le même procédé
 | Contrôle qualité | `09-controle-qualite.md` | 20 min |
 | Miniature + publication | `10-miniature-et-publication-youtube.md` | 15 min |
 | Version festival | `11-version-festival.md` | 40 min |
+| **Grand format (option)** | `14-grand-format-et-nouveaux-outils.md` | 14–16 min, Krea 2, voix clonée, archives |
 
 **Ordre conseillé pour gagner du temps** : dès que le script est validé (étape 03), lance **en même temps** la voix (04) et les images (07) sur Kaggle. Pendant que les images tournent (~10 h), fais 05, 06-bis (plan des scènes), et prépare le rendu avec des images provisoires.
+
+**Grand format (14–16 min)** : lire aussi `14-grand-format-et-nouveaux-outils.md` (Krea 2, clonage d'une voix réelle, QA Groq, photos/extraits vidéo, budgets et pièges). Le guide 00–13 reste la référence pour le format court.
 
 ## Arborescence d'un nouveau film
 

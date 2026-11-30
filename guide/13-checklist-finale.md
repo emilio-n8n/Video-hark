@@ -44,6 +44,17 @@ Copie cette liste dans `PROGRESS.md` et coche chaque ligne **après l'avoir vér
 - [ ] `PROGRESS.md` à jour (fait / reste / pièges).
 - [ ] Message à l'utilisateur : aperçu + miniature + ce qui a été retouché + ce qu'il doit décider (faits datés, publication). Rien publié ni déposé sans son accord.
 
+## Grand format (14–16 min)
+
+- [ ] 1 accroche + 6 chapitres, ~2 000 mots, ~200–230 phrases ; `paras.json` + `kaggle/tts_lines.json` + réécritures.
+- [ ] Dataset voix **privé** (`voix-clean.wav`, `ref.txt`, `tts_lines.json`) ; consentement de la personne clonée.
+- [ ] Qwen3-TTS Base : 227 WAV 24 kHz mono, QA Groq (`transcribe_groq.py`), retakes ciblés.
+- [ ] Krea 2 : 50–60 images (20 décors + 35 découpes), toutes regardées ; licence Krea (< 1 M$) ; mention IA ; crédit AIQUEST.
+- [ ] Archives : `assets/rights.csv`, crédits, extraits YouTube courts/muets/transformés, photos CC/PD.
+- [ ] `scenes.py` : 45–50 scènes, 20–25 s ; `vplate` si extraits ; rien sous `y ≈ 900`.
+- [ ] `assemble.sh` : aperçu long format (`PREVIEW_SCALE=960:540 PREVIEW_BR=320k`).
+- [ ] `LICENSE-NOTES.md` à jour ; `output/sources.md` complet ; aucune donnée privée dans le dépôt.
+
 ## Valeurs du film de référence (pour comparer)
 371,6 s · 65 phrases · 831 mots · 24 scènes · 4460 images à 12 fps · 24 fps à la sortie · 34 images (14 décors + 20 découpes) ·
 -14,4 LUFS (ebur128) / -14,2 (loudnorm) · TP -1,5 dBTP · 338 Mo · chapitres 0:00 / 0:51 / 2:04 / 3:11 / 4:06 / 5:05 · 135 sous-titres.

@@ -121,3 +121,15 @@ EOF
 Note : la vérification d'espace disque du notebook affiche `poids requis : 0.0 Go` (la taille n'est pas lue sur Hugging Face) ; elle ne protège donc de rien. Ce n'est pas bloquant.
 
 **Règle de boucle** : après 2 tentatives ratées sur la même erreur, tu t'arrêtes et tu rapportes (erreur, 2 corrections tentées, fin du log). C'est ce qui a été fait pour le film (« si la tentative 2 échoue → rapport, pas de 3e essai »).
+
+## Variante 2026 — Krea 2 (local, 30–97 s/image)
+
+Alternative plus rapide à Qwen-Image 2.1 pour un grand format :
+
+- **Krea-2-Turbo** via Wan2GP/mmgp sur Kaggle T4×2 : 12,8 Md, 8 steps, INT8, poids `DeepBeepMeep/krea-2` (~17 Go) + encodeur Qwen3-VL-4B + VAE Qwen Image. **Aucune clé API** : tout tourne sur la machine.
+- Temps : **91–97 s** en 1664×928, **57–61 s** en 1024², **70–74 s** en 1472×832 ; le « ~30 s » ne vaut qu'en 576×1024. 55 images ≈ 70–90 min.
+- Même format de prompt que l'étape 06 : `<subject>` + `CHROMA` pour les découpes + `Style:` Vox.
+- **Piège** : le batch via Gradio peut générer les images sans les copier ; utiliser le batch direct `Image.save` (`run_krea_turbo.py --batch`).
+- **Licence Krea 2 Community License v1** : usage commercial si CA < 1 M$ US ; outputs à l'utilisateur ; mention IA ; crédit AIQUEST pour le script.
+
+Détails, notebook et récupération : voir `14-grand-format-et-nouveaux-outils.md` § B.

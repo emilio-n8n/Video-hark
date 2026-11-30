@@ -16,6 +16,9 @@ Tous se lancent depuis `reference/doc-chine/` (ou depuis le dossier de ton nouve
 | `assemble.sh` | `enc` (segments → 24 fps), `mux` (+ audio, faststart dans /tmp), `preview` (720p < 50 Mo) | reconstitué, mêmes réglages que le film |
 | `make_still.py` | image fixe sans sous-titre (still festival) | reconstitué (écart moyen ~4/255 avec l'original : grain + JPEG) |
 | `check_video.sh` | ffprobe + loudness + 12 images témoins | nouveau |
+| `transcribe_groq.py` | transcription batch Groq `whisper-large-v3` + CER vs `paras.json` (QA voix) | nouveau (clé hors dépôt : `~/.groq/api_key`) |
+| `make_tts_lines.py` | `paras.json` → `kaggle/tts_lines.json` + réécritures phonétiques (`kaggle/tts_rewrites.json`) | nouveau |
+| `prepare_clips.py` | `assets/video/<nom>.*` → `build/vidcache/<nom>/` (JPEG 12 fps + `meta.json`) pour `VideoPlate` | nouveau |
 
 « Reconstitué » = le 27/10 ou le 11/11/2026 l'étape a été faite par des commandes tapées à la main, non sauvegardées ; le script refait la même chose. Les scripts « d'origine » (exécutés tels quels pour le film) sont dans `kaggle/` et `render/`.
 

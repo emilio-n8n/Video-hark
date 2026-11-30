@@ -47,6 +47,7 @@ guide/                         LE GUIDE (en français, impératif, pas à pas)
   11-version-festival.md       sous-titres anglais incrustés, dossier WAIFF
   12-depannage.md              tous les problèmes : symptôme → cause → solution
   13-checklist-finale.md
+  14-grand-format-et-nouveaux-outils.md  grand format 14–16 min, Krea 2, voix clonée, archives, Photo/VideoPlate
   templates/                   gabarits (script, paras.json, shots.json, scenes.py, post.md, sources) + les 34 prompts réels
 reference/doc-chine/           tout le code, les données et les fichiers du film (voir son README.md et CHRONOLOGIE.md)
 third_party/video-agent-skills/  extraits MIT utilisés : polices, 3 nappes + leur générateur, 3 bruitages, docs des skills

@@ -1,12 +1,14 @@
 # Vox-style paper-collage frame renderer (PIL + numpy), 12 fps stop-motion clock, 1920x1080.
 import math, os, json, random, functools
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops, ImageOps
 
 W, H, FPS = 1920, 1080, 12
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(ROOT, 'img')          # raw generated images (png)
 LAY = os.path.join(ROOT, 'layers')       # keyed cut-outs
+PHOTOS = os.path.join(ROOT, '..', 'assets', 'photos')   # archives (jpg/png)
+VIDCACHE = os.path.join(ROOT, '..', 'build', 'vidcache')  # clips pré-extraits (12 fps)
 # [Video-hark] polices : $VX_FONTS, sinon la copie du dépôt (third_party/), sinon le chemin d'origine (repo cloné)
 FONTS = next(p for p in [os.environ.get('VX_FONTS') or '', os.path.join(ROOT, '..', '..', '..', 'third_party', 'video-agent-skills', 'fonts'),
                          os.path.join(ROOT, '..', 'repo', 'skills', 'short-editing', 'engine', 'fonts')] if p and os.path.isdir(p))
@@ -100,6 +102,47 @@ def paper_tex(w, h, color, seed):
     f = R.normal(0, 6, (h, w)).astype(np.float32)
     base = np.array(color, np.float32)[None, None, :] + (n * 0.35 + f)[..., None]
     return Image.fromarray(base.clip(0, 255).astype(np.uint8), 'RGB')
+
+def paperize(im, strength=0.6, seed=1):
+    """halftone / paper treatment for archive photos and video frames"""
+    im = im.convert('RGB')
+    g = ImageOps.autocontrast(ImageOps.grayscale(im))
+    bw = g.convert('1').convert('L')            # Floyd-Steinberg dither
+    col = ImageOps.colorize(bw, black=INK, white=CREAM)
+    col = Image.blend(im, col, strength)
+    tex = paper_tex(im.width, im.height, PAPER, seed).convert('RGB')
+    tex = Image.blend(Image.new('RGB', im.size, (255, 255, 255)), tex, 0.22)
+    return ImageChops.multiply(col, tex)
+
+@functools.lru_cache(maxsize=64)
+def photo_img(name, h, border=10, strength=0.65):
+    p = os.path.join(PHOTOS, name + '.jpg')
+    if not os.path.exists(p):
+        p = os.path.join(PHOTOS, name + '.png')
+    im = Image.open(p).convert('RGB')
+    w = max(1, round(im.width * h / im.height))
+    im = im.resize((w, h), Image.LANCZOS)
+    im = paperize(im, strength, hash(name) % 997)
+    out = Image.new('RGBA', (w + 2 * border, h + 2 * border), (250, 246, 236, 255))
+    out.paste(im, (border, border))
+    return with_shadow(out, off=(6, 9), blur=9, op=0.42)
+
+def clip_meta(name):
+    d = os.path.join(VIDCACHE, name)
+    return d, json.load(open(os.path.join(d, 'meta.json')))
+
+@functools.lru_cache(maxsize=16)
+def clip_frame(name, k, h, strength=0.5):
+    d, meta = clip_meta(name)
+    k = max(0, min(meta['n'] - 1, k))
+    p = os.path.join(d, 'f%05d.jpg' % (k + 1))  # ffmpeg numérote à partir de 1
+    im = Image.open(p).convert('RGB')
+    w = max(1, round(im.width * h / im.height))
+    im = im.resize((w, h), Image.LANCZOS)
+    im = paperize(im, strength, 17)
+    out = Image.new('RGBA', (w + 10, h + 10), (250, 246, 236, 255))
+    out.paste(im, (5, 5))
+    return with_shadow(out, off=(5, 8), blur=8, op=0.4)
 
 def strip(text, size=64, fnt=SERIF, color=CREAM, ink=INK, padx=34, pady=18, seed=1, rot=0.0, w=None, lines=None, align='left', emph=None, emph_color=RED):
     """torn paper strip with text. lines: list of (text, size, font, ink)"""
@@ -216,6 +259,34 @@ class Cut(Item):
         if self.swap and (fi // 3) % 2: name = self.swap
         im = scaled(name, h, self.flip)
         if self.rot: im = im.rotate(self.rot, Image.BICUBIC, expand=True); im.info['pad'] = 0
+        paste(fr, im, x, y, self.anchor)
+
+class Photo(Item):
+    """archive photo in a paper frame, drawn as an item"""
+    def __init__(self, name, x, y, h, at=0, enter='up', until=1e9, exit='down', depth=1.0, anchor='c', border=10, w=12, rot=0):
+        self.__dict__.update(locals()); del self.__dict__['self']
+    def draw(self, fr, t, cam):
+        if t < self.at or t > self.until + 0.8: return
+        e = S(t - self.at, self.w) if self.enter != 'none' else 1
+        ox, oy = enter_offset(self.enter, e)
+        if t > self.until:
+            ex, ey = enter_offset(self.exit, 1 - S(t - self.until, 10)); ox += ex; oy += ey
+        x, y, z = cam.tr(self.x + ox, self.y + oy, self.depth)
+        h = max(8, int(round(self.h * z / 4) * 4))
+        im = photo_img(self.name, h, self.border)
+        if self.rot: im = im.rotate(self.rot, Image.BICUBIC, expand=True); im.info['pad'] = 0
+        paste(fr, im, x, y, self.anchor)
+
+class VideoPlate(Item):
+    """extrait vidéo pré-extrait en JPEG 12 fps, encadré comme une archive papier.
+    Dessiné après le décor et avant les items (dans render.frame)."""
+    def __init__(self, name, x, y, h, at=0, until=1e9, depth=1.0, anchor='c', border=10, strength=0.5):
+        self.__dict__.update(locals()); del self.__dict__['self']
+    def draw(self, fr, t, cam):
+        if t < self.at or t > self.until: return
+        k = int(math.floor((t - self.at) * FPS + 1e-6))
+        x, y, _ = cam.tr(self.x, self.y, self.depth)
+        im = clip_frame(self.name, k, int(self.h), self.strength)
         paste(fr, im, x, y, self.anchor)
 
 class Strip(Item):

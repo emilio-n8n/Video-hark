@@ -41,3 +41,22 @@ Les chiffres du film sont des faits cités avec leurs sources publiques (`refere
 
 ## Mention utilisée dans la description du film
 « Images d'illustration générées par IA (style collage papier). Voix de synthèse. »
+
+## Variantes 2026 (grand format, Krea 2, voix clonée)
+
+| Composant | Rôle | Licence | Source |
+|---|---|---|---|
+| Krea-2-Turbo (poids `DeepBeepMeep/krea-2`, encodeur Qwen3-VL-4B, VAE Qwen Image) | génération des images | **Krea 2 Community License v1** (22/06/2026) : usage commercial si CA annuel de l'entreprise et affiliés < 1 M$ US ; outputs à l'utilisateur ; mention IA ; crédit si distribution | https://huggingface.co/DeepBeepMeep/krea-2 · https://www.krea.ai/license |
+| Wan2GP / mmgp | moteur d'inférence Krea | WanGP Community License 2.0 | https://github.com/deepbeepmeep/Wan2GP |
+| Qwen3-TTS-12Hz-1.7B-Base | clonage / lecture de la voix | Apache-2.0 | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base |
+| Groq `whisper-large-v3` | contrôle des phrases (QA) | service Groq ; l'audio est envoyé à l'API | https://console.groq.com |
+| Photos d'archives | illustrations | domaine public / CC0 / CC BY (crédit auteur + lien) | Wikimedia Commons, DOE, CBP, etc. |
+| Extraits YouTube | illustrations | domaine public ou Standard, extraits courts, muets, transformés, crédités (fair use) | chaînes officielles |
+| Script Krea (`run_krea_turbo.py`) | moteur de génération | adapté d'un notebook **AIQUEST Academy** (« © All rights reserved ») ; créditer AIQUEST et vérifier l'autorisation si le code est redistribué | — |
+
+**Mentions obligatoires pour un film grand format :**
+- « Images d'illustration générées par IA (Krea 2, style collage papier). »
+- « Voix de synthèse clonée avec consentement. »
+- Crédit AIQUEST Academy pour le script Krea si le code est distribué.
+- Crédit des photos CC BY et des extraits YouTube (chaîne, titre, extrait).
+- **Krea** : confirmer que le CA annuel est < 1 M$ US ; sinon licence entreprise.
