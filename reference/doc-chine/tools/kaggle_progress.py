@@ -73,10 +73,23 @@ def auth():
 
 def status_of(api, ref: str) -> str:
     try:
-        s = str(api.kernels_status(ref))
+        raw = api.kernels_status(ref)
     except Exception as e:
         return f"status? ({str(e)[:60]})"
-    return s.split(".")[-1]
+    if isinstance(raw, dict):
+        s = raw.get("status") or raw.get("kernelWorkerStatus") or ""
+    elif hasattr(raw, "status"):
+        s = raw.status
+    else:
+        s = str(raw)
+        try:
+            d = json.loads(s)
+            if isinstance(d, dict):
+                s = d.get("status") or d.get("kernelWorkerStatus") or s
+        except Exception:
+            pass
+    s = str(s).split(".")[-1].strip().strip('"')
+    return s or "UNKNOWN"
 
 
 class State:
