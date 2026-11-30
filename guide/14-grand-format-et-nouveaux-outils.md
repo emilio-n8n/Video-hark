@@ -240,6 +240,7 @@ sc(T('p1_l10') - 0.15, 'plate-map', [...],
 | `tools/transcribe_groq.py` | QA voix Groq `whisper-large-v3`, CER vs `paras.json` |
 | `tools/make_tts_lines.py` | `paras.json` → `kaggle/tts_lines.json` + réécritures phonétiques |
 | `tools/prepare_clips.py` | vidéo → JPEG 12 fps + `meta.json` pour `VideoPlate` |
+| `tools/kaggle_progress.py` | suivi images/audio d'un kernel : faites/total, reste, ETA, `--follow`, `--json`, `--download` |
 | `guide/templates/tts_rewrites.example.json` | exemple de réécritures (sigles, modèles, unités) |
 | `assemble.sh` (variables) | `PREVIEW_SCALE`, `PREVIEW_BR`, `PREVIEW_MAX`, `PREVIEW_BUF` pour l'aperçu long format |
 
@@ -250,6 +251,30 @@ Exemple de réécritures :
 ```
 
 `make_tts_lines.py` applique les motifs les plus longs d'abord et signale les chiffres restants.
+
+### Suivi standardisé d'un kernel
+
+```bash
+# snapshot images
+python3 tools/kaggle_progress.py images owner/mon-kernel-krea
+
+# suivi live + téléchargement des PNG à la fin
+python3 tools/kaggle_progress.py images owner/mon-kernel-krea --follow \
+  --download /tmp/img --file-pattern '^img/.*\.png$'
+
+# audio
+python3 tools/kaggle_progress.py audio owner/mon-kernel-tts --follow
+python3 tools/kaggle_progress.py auto owner/mon-kernel-tts --json
+```
+
+Sortie type :
+
+```text
+Images 33/55 60.0% | 72.3 s/img | reste 22 | ETA 26.5 min | écoulé 43.9 min | RUNNING
+Audio 227/227 100.0% | 7.4 s/ligne | reste 0 | ETA 0.0 min | audio 787s | COMPLETE
+```
+
+Le script lit le flux SSE de Kaggle (avec timestamps) : l'ETA audio utilise le débit récent, pas le temps de setup. Token : `KAGGLE_API_TOKEN`, sinon `~/.kaggle/pat` ou `~/.kaggle/access_token`. Aucun secret n'est écrit.
 
 ### Logs Kaggle en direct
 
