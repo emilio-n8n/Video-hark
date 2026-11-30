@@ -285,13 +285,15 @@ def follow(api, ref, state, kind, interval, once_seconds=None, download=None, pa
                 print(state.line(), flush=True)
             if state.finished:
                 break
-    if state.finished or stream_done:
-        state.status = "COMPLETE" if not state.errors else "COMPLETE (erreurs)"
-    else:
+    if not state.finished:
         state.status = status_of(api, ref)
+    elif state.errors:
+        st = status_of(api, ref)
+        if st and st not in ("COMPLETE", "UNKNOWN"):
+            state.status = st
     if not quiet:
         print(state.line(), flush=True)
-    if download and (state.finished or stream_done):
+    if download and state.status == "COMPLETE":
         cmd = ["kaggle", "kernels", "output", ref, "-p", download]
         if pattern:
             cmd += ["--file-pattern", pattern]
