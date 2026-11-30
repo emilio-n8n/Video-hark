@@ -230,17 +230,25 @@ class State:
         }
 
 
-def follow(api, ref, state, kind, interval, once_seconds=None, download=None, pattern=None, quiet=False):
+def follow(api, ref, state, kind, interval, once_seconds=None, download=None, pattern=None,
+           quiet=False, retries=8, retry_delay=5.0):
     q = queue.Queue()
 
     def reader():
-        try:
-            for ev in api.kernels_logs_stream(ref):
-                q.put(ev)
-        except Exception as e:  # noqa: BLE001
-            q.put(e)
-        finally:
-            q.put(None)
+        attempt = 0
+        while True:
+            try:
+                for ev in api.kernels_logs_stream(ref):
+                    q.put(ev)
+                q.put(("__end__",))
+                return
+            except Exception as e:  # noqa: BLE001
+                attempt += 1
+                q.put(("__err__", str(e), attempt))
+                if attempt > retries:
+                    q.put(None)
+                    return
+                time.sleep(retry_delay)
 
     th = threading.Thread(target=reader, daemon=True)
     th.start()
@@ -252,11 +260,19 @@ def follow(api, ref, state, kind, interval, once_seconds=None, download=None, pa
             ev = q.get(timeout=0.5)
         except queue.Empty:
             ev = "timeout"
+        if isinstance(ev, tuple):
+            if ev[0] == "__end__":
+                stream_done = True
+                break
+            if ev[0] == "__err__":
+                if not quiet:
+                    print(f"stream interrompu ({ev[2]}/{retries}), reconnexion dans {retry_delay:.0f}s...",
+                          file=sys.stderr)
+                if ev[2] > retries:
+                    break
+                continue
         if ev is None:
             stream_done = True
-            break
-        if isinstance(ev, Exception):
-            print(f"stream: {ev}", file=sys.stderr)
             break
         if ev != "timeout":
             state.feed(ev)
@@ -299,6 +315,8 @@ def main():
     ap.add_argument("--json", action="store_true", help="sortie JSON")
     ap.add_argument("--download", help="dossier de téléchargement à la fin")
     ap.add_argument("--file-pattern", help="regex passée à kaggle kernels output")
+    ap.add_argument("--retries", type=int, default=8, help="reconnexions max si le flux SSE coupe")
+    ap.add_argument("--retry-delay", type=float, default=5.0, help="délai entre reconnexions (s)")
     args = ap.parse_args()
 
     ref = parse_ref(args.kernel)
@@ -306,10 +324,12 @@ def main():
     st = State(args.kind)
     if args.once or not args.follow:
         rc = follow(api, ref, st, args.kind, args.interval, once_seconds=args.seconds,
-                    download=args.download, pattern=args.file_pattern, quiet=args.json)
+                    download=args.download, pattern=args.file_pattern, quiet=args.json,
+                    retries=args.retries, retry_delay=args.retry_delay)
     else:
         rc = follow(api, ref, st, args.kind, args.interval, download=args.download,
-                    pattern=args.file_pattern, quiet=args.json)
+                    pattern=args.file_pattern, quiet=args.json,
+                    retries=args.retries, retry_delay=args.retry_delay)
     if args.json:
         print(json.dumps(st.as_json(), ensure_ascii=False))
     return rc

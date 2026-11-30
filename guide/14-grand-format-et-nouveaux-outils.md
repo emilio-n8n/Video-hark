@@ -274,7 +274,7 @@ Images 33/55 60.0% | 72.3 s/img | reste 22 | ETA 26.5 min | écoulé 43.9 min | 
 Audio 227/227 100.0% | 7.4 s/ligne | reste 0 | ETA 0.0 min | audio 787s | COMPLETE
 ```
 
-Le script lit le flux SSE de Kaggle (avec timestamps) : l'ETA audio utilise le débit récent, pas le temps de setup. Token : `KAGGLE_API_TOKEN`, sinon `~/.kaggle/pat` ou `~/.kaggle/access_token`. Aucun secret n'est écrit.
+Le script lit le flux SSE de Kaggle (avec timestamps) : l'ETA audio utilise le débit récent, pas le temps de setup. Il se reconnecte automatiquement si le flux coupe (`--retries`, `--retry-delay`). Token : `KAGGLE_API_TOKEN`, sinon `~/.kaggle/pat` ou `~/.kaggle/access_token`. Aucun secret n'est écrit.
 
 ### Logs Kaggle en direct
 
