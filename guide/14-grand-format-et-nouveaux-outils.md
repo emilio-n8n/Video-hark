@@ -101,6 +101,28 @@ kaggle kernels output <owner>/<slug-krea> -p /tmp/krea_out --file-pattern '^img/
 mkdir -p images && cp /tmp/krea_out/img/*.png images/
 ```
 
+### Sauvegarde au fil de l'eau (recommandé)
+
+Le téléchargement groupé à la fin est le point fragile : un `429` sur `ListKernelSessionOutput`, un kernel tué par le quota ou une coupure, et les 55 images sont à refaire. Dès qu'une image est écrite, **l'envoyer ailleurs** :
+
+```python
+# dans run_krea_turbo.py, juste après img.save(...)
+from huggingface_hub import HfApi
+api = HfApi(token=os.environ["HF_TOKEN"])
+api.create_repo("owner/doc-images", repo_type="dataset", private=True, exist_ok=True)
+api.upload_file(
+    path_or_fileobj=str(dest), path_in_repo=f"img/{name}.png",
+    repo_id="owner/doc-images", repo_type="dataset",
+)
+```
+
+- `HF_TOKEN` dans les **secrets Kaggle** (jamais dans le notebook) ; dépôt **privé**.
+- Écrire aussi `manifest.jsonl` (`name`, `seed`, `width`, `height`, `date`) et le pousser à chaque image : on sait exactement ce qui est fait.
+- Au démarrage, lire le manifeste du dépôt et **sauter les noms déjà présents** : reprise après crash sans doublon.
+- Le téléchargement final ne sert plus qu'à récupérer l'ensemble d'un coup ; chaque image existe déjà sur HF.
+
+Sans HF, un second kernel « récupérateur » qui copie la sortie au fil de l'eau est moins fiable : les sorties Kaggle ne sont souvent listées qu'à la fin. Le dépôt privé est la sauvegarde réellement incrémentale.
+
 ### Licence Krea 2
 
 - **Krea 2 Community License v1** : usage commercial autorisé si le chiffre d'affaires annuel de l'entreprise et de ses affiliés est **< 1 M$ US** sur 12 mois glissants. Au-delà : licence entreprise.
@@ -323,6 +345,7 @@ kaggle kernels logs <owner>/<slug> --follow
 | Deux notebooks GPU : quota doublé | 2 sessions simultanées | garder 2 max, surveiller le quota hebdomadaire |
 | Log API vide alors que le kernel tourne | logs live non exposés par l'API simple | `kaggle kernels logs ... --follow` |
 | `429` sur `ListKernelSessionOutput`, sorties inaccessibles | trop de requêtes de liste / pagination | kernel de staging qui copie dans `/kaggle/working` (section E), puis `kaggle kernels output` une fois |
+| Kernel Krea tué en cours de batch, 55 images à refaire | aucune sauvegarde incrémentale | pousser chaque PNG + `manifest.jsonl` vers un dataset HF privé dès qu'il est écrit (section B) |
 
 ---
 
